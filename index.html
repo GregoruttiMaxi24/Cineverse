@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CINEVERSE — Tu colección de películas</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- HEADER -->
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="logo">
+          <span class="logo-icon">▶</span>
+          <span class="logo-text">CINEVERSE</span>
+        </div>
+        <div class="header-stats">
+          <div class="stat-pill">
+            <span class="stat-num">{{ movies.length }}</span>
+            <span class="stat-label">películas</span>
+          </div>
+          <div class="stat-pill" v-if="movies.length > 0">
+            <span class="stat-num">{{ averageRating }}</span>
+            <span class="stat-label">rating prom.</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- HERO / ADD FORM SECTION -->
+    <section class="hero-section">
+      <div class="container">
+        <div class="section-header">
+          <h1 class="section-title">Tu colección,<br/><em>tu criterio.</em></h1>
+          <h2 class="section-subtitle">El lugar perfecto para guardar tus películas favoritas. ¿Qué estás esperando para tenerlas todas en un solo lugar?</h2>
+          <button
+            class="btn-toggle-form"
+            :class="{ 'is-open': showForm }"
+            @click="toggleForm"
+          >
+            <span class="btn-toggle-icon">{{ showForm ? '×' : '+' }}</span>
+            
+            <span>{{ showForm ? 'Cancelar' : 'Agregar película' }}</span>
+          </button>
+        </div>
+
+        <!-- FORM COMPONENT -->
+        <movie-form
+          v-if="showForm"
+          @movie-added="handleMovieAdded"
+          @form-close="showForm = false"
+        ></movie-form>
+      </div>
+    </section>
+
+    <!-- CONTROLS BAR -->
+    <section class="controls-section" v-if="movies.length > 0 || searchQuery || activeGenre">
+      <h2 class="visually-hidden">Controles</h2>
+      <div class="container">
+        <div class="controls-bar">
+          <div class="search-wrapper">
+            <span class="search-icon">⌕</span>
+            <input
+              type="text"
+              class="search-input"
+              placeholder="Buscar por título..."
+              v-model="searchQuery"
+            />
+            <button v-if="searchQuery" class="search-clear" @click="searchQuery = ''">×</button>
+          </div>
+
+          <div class="genre-filters">
+            <button
+              class="genre-pill"
+              :class="{ active: activeGenre === '' }"
+              @click="setGenre('')"
+            >Todas</button>
+            <button
+              v-for="genre in availableGenres"
+              :key="genre"
+              class="genre-pill"
+              :class="{ active: activeGenre === genre }"
+              @click="setGenre(genre)"
+            >{{ genre }}</button>
+          </div>
+        </div>
+
+        <div class="results-info" v-if="searchQuery || activeGenre">
+          <span class="results-count">{{ filteredMovies.length }} resultado{{ filteredMovies.length !== 1 ? 's' : '' }}</span>
+          <button class="clear-filters" @click="clearFilters" v-if="searchQuery || activeGenre">
+            Limpiar filtros
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MOVIES GRID -->
+    <main class="main-content">
+      <div class="container">
+
+        <!-- EMPTY STATE -->
+        <div class="empty-state" v-if="movies.length === 0">
+          <div class="empty-icon">🎬</div>
+          <h3 class="empty-title">Tu colección está vacía</h3>
+          <p class="empty-text">Empezá a construir tu lista de películas. Agregá títulos, calificaciones y géneros para tener tu archivo personal de cine.</p>
+          <button class="btn-primary" @click="showForm = true">Agregar primera película</button>
+        </div>
+
+        <!-- NO RESULTS STATE -->
+        <div class="empty-state" v-else-if="filteredMovies.length === 0">
+          <div class="empty-icon">🔍</div>
+          <h3 class="empty-title">Sin resultados</h3>
+          <p class="empty-text">No encontramos películas que coincidan con tu búsqueda.</p>
+          <button class="btn-secondary" @click="clearFilters">Ver todas</button>
+        </div>
+
+        <!-- GRID -->
+        <div class="movies-grid" v-else>
+          <movie-card
+            v-for="(movie, index) in filteredMovies"
+            :key="movie.id"
+            :movie="movie"
+            :index="index"
+            @delete-movie="handleDeleteMovie"
+          ></movie-card>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- TOAST NOTIFICATION -->
+    <transition name="toast">
+      <div class="toast" v-if="toast.visible" :class="toast.type">
+        <span class="toast-icon">{{ toast.type === 'success' ? '✓' : '!' }}</span>
+        {{ toast.message }}
+      </div>
+    </transition>
+
+  </div>
+
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
